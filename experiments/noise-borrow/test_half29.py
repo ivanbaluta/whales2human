@@ -86,6 +86,22 @@ class PanelTests(unittest.TestCase):
         check(limits[0], point-3.6062769068484504*se)
         check(limits[1], point+3.6062769068484504*se)
 
+    def test_empty_block_and_fractional_counts(self):
+        rows = np.ones((3, 124))
+        rows[:, 1] = 2
+        rows[0, 2:] = 0
+        errors = s.paired(rows)[0]
+        np.testing.assert_allclose(errors, np.sqrt(.5))
+        rows[0, 4] = 1
+        with self.assertRaisesRegex(ValueError, "loss without eligible histories"):
+            s.paired(rows)
+        rows[0, 4] = 0
+        for col in (1, 2, 3):
+            bad = rows.copy()
+            bad[1, col] += .5 if col == 1 else -.5
+            with self.assertRaisesRegex(ValueError, "fractional screen count"):
+                s.paired(bad)
+
     def test_missing_group_and_order(self):
         rows = np.ones((4, 124))
         rows[:, 1] = 5
