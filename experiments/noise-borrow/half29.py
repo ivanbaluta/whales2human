@@ -87,6 +87,11 @@ def paired(rows):
             or not np.isfinite(rows).all() or (rows < 0).any()
             or (rows[:, 1] > BLOCK).any() or (rows[:, 2:4].sum(1) > rows[:, 1]).any()):
         raise ValueError("invalid block table")
+    for row in rows:
+        if any(count != int(count) for count in row[1:4]):
+            raise ValueError("fractional screen count")
+        if row[2] == row[3] == 0 and any(row[4:]):
+            raise ValueError("loss without eligible histories")
     total = rows.sum(axis=0)
     errors, point = contrasts(total)
     # Omitting the same block everywhere retains covariance across the 30 exclusions.
